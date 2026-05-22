@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
 
-const GOOGLE_CLIENT_ID = '476964076039-qp8j3vhqfb70fb33jr5ueqac71cmkcr6.apps.googleusercontent.com'
+const GOOGLE_CLIENT_ID = '476964076039-oe4knkdh5qkd0oeubl10a653m5k5qcfd.apps.googleusercontent.com'
 
 const DEMO_USERS = [
   { email: 'admin@tvvs.io',    password: 'admin123',   role: 'Admin',    color: 'red' },

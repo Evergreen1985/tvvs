@@ -57,7 +57,7 @@ class Settings(BaseSettings):
     SEED_DEMO_DATA: bool = True
 
     # Google OAuth2 — Sign in with Google (founder login)
-    GOOGLE_OAUTH_CLIENT_ID: str = "476964076039-qp8j3vhqfb70fb33jr5ueqac71cmkcr6.apps.googleusercontent.com"
+    GOOGLE_OAUTH_CLIENT_ID: str = "476964076039-oe4knkdh5qkd0oeubl10a653m5k5qcfd.apps.googleusercontent.com"
 
     # Google Calendar / Meet integration
     GOOGLE_CREDENTIALS_FILE: str = ""   # path to service account JSON or OAuth2 credentials.json
