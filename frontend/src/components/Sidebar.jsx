@@ -5,21 +5,21 @@ import ChangePasswordModal from './ChangePasswordModal'
 
 const NAV = [
   { id: 'client',      label: 'My Cases',           icon: '◉', roles: ['client'] },
-  { id: 'dashboard',   label: 'Dashboard',           icon: '▦', roles: ['admin','reviewer','analyst'] },
-  { id: 'leads',       label: 'Leads CRM',           icon: '◈', roles: ['admin','analyst'] },
-  { id: 'cases',       label: 'Validation Cases',    icon: '◉', roles: ['admin','reviewer','analyst'] },
-  { id: 'review',      label: 'Review Queue',        icon: '◎', roles: ['admin','reviewer'] },
-  { id: 'studies',     label: 'Traffic Studies',     icon: '⟳', roles: ['admin','analyst'] },
-  { id: 'analytics',   label: 'Analytics',           icon: '◈', roles: ['admin','analyst'] },
-  { id: 'metrics',     label: 'ML Performance',      icon: '◎', roles: ['admin','analyst'] },
-  { id: 'journey',     label: 'Journey Analysis',    icon: '↔', roles: ['admin','reviewer','analyst'] },
-  { id: 'demos',       label: 'Demo Requests',       icon: '◈', roles: ['admin'] },
-  { id: 'users',       label: 'User Management',     icon: '◎', roles: ['admin'] },
-  { id: 'modelconfig', label: 'AI Model Config',     icon: '⚙', roles: ['admin'] },
-  { id: 'feedback',    label: 'Feedback & Retrain',  icon: '⟳', roles: ['admin','reviewer'] },
+  { id: 'dashboard',   label: 'Dashboard',           icon: '▦', roles: ['founder','admin','reviewer','analyst'] },
+  { id: 'leads',       label: 'Leads CRM',           icon: '◈', roles: ['founder','admin','analyst'] },
+  { id: 'cases',       label: 'Validation Cases',    icon: '◉', roles: ['founder','admin','reviewer','analyst'] },
+  { id: 'review',      label: 'Review Queue',        icon: '◎', roles: ['founder','admin','reviewer'] },
+  { id: 'studies',     label: 'Traffic Studies',     icon: '⟳', roles: ['founder','admin','analyst'] },
+  { id: 'analytics',   label: 'Analytics',           icon: '◈', roles: ['founder','admin','analyst'] },
+  { id: 'metrics',     label: 'ML Performance',      icon: '◎', roles: ['founder','admin','analyst'] },
+  { id: 'journey',     label: 'Journey Analysis',    icon: '↔', roles: ['founder','admin','reviewer','analyst'] },
+  { id: 'demos',       label: 'Demo Requests',       icon: '◈', roles: ['founder','admin'] },
+  { id: 'users',       label: 'User Management',     icon: '◎', roles: ['founder','admin'] },
+  { id: 'modelconfig', label: 'AI Model Config',     icon: '⚙', roles: ['founder','admin'] },
+  { id: 'feedback',    label: 'Feedback & Retrain',  icon: '⟳', roles: ['founder','admin','reviewer'] },
 ]
 
-const ROLE_COLOR = { admin: 'bg-red-500', reviewer: 'bg-yellow-500', analyst: 'bg-blue-500', client: 'bg-teal-500' }
+const ROLE_COLOR = { founder: 'bg-purple-500', admin: 'bg-red-500', reviewer: 'bg-yellow-500', analyst: 'bg-blue-500', client: 'bg-teal-500' }
 
 export default function Sidebar({ active, onNav }) {
   const { user, logout } = useAuth()
