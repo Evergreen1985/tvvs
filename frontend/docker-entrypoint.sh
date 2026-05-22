@@ -16,4 +16,10 @@ if [ ! -f "$SSL_DIR/cert.pem" ] || [ ! -f "$SSL_DIR/key.pem" ]; then
     echo "       Mount your cert/key to $SSL_DIR/cert.pem and $SSL_DIR/key.pem"
 fi
 
+# Substitute BACKEND_URL in nginx locations config (defaults to Docker Compose service name)
+BACKEND_URL="${BACKEND_URL:-backend:8000}"
+export BACKEND_URL
+envsubst '${BACKEND_URL}' < /etc/nginx/tvvs_locations.conf > /tmp/tvvs_locations.conf
+cp /tmp/tvvs_locations.conf /etc/nginx/tvvs_locations.conf
+
 exec nginx -g "daemon off;"
