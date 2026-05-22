@@ -54,14 +54,16 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
 
 FOUNDER_EMAIL = "gowrisainath@intelliverify.ai"
 
+# Roles that inherit full admin access
+_ADMIN_EQUIVALENT = {"founder", "product_owner", "product_admin", "admin"}
+
 
 def require_role(*roles: str):
+    """Allow access if user's role is in roles, or if founder (always allowed)."""
     def checker(current_user: User = Depends(get_current_user)):
-        # founder has full access everywhere admin is accepted
-        effective_roles = set(roles) | ({"admin"} if "admin" in roles else set())
-        if current_user.role == "founder" and "admin" in effective_roles:
+        if current_user.role == "founder":
             return current_user
-        if current_user.role not in roles and current_user.role != "founder":
+        if current_user.role not in roles:
             raise HTTPException(status_code=403, detail=f"Role '{current_user.role}' not allowed here")
         return current_user
     return checker

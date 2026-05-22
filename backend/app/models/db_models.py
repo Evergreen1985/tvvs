@@ -103,7 +103,8 @@ class User(Base):
     id = Column(String, primary_key=True, default=gen_uuid)
     email = Column(String, unique=True, nullable=False)
     full_name = Column(String, nullable=False)
-    role = Column(String, default="analyst")  # admin | reviewer | analyst | client
+    role = Column(String, default="analyst")  # founder | product_owner | product_admin | admin | reviewer | analyst | client
+    product = Column(String, nullable=True)      # tvvs | edu | ivas — required for product_owner / product_admin
     client_org = Column(String, nullable=True)   # populated for client-role users
     hashed_password = Column(String, nullable=False)
     is_active = Column(Boolean, default=True)
