@@ -1,0 +1,30 @@
+# Production Docker requirements — CPU-only torch to keep image size manageable.
+# Full GPU/EasyOCR support: use requirements.txt instead and set ENABLE_LPR=true in .env
+
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+sqlalchemy==2.0.36
+pydantic==2.10.3
+pydantic-settings==2.6.1
+python-multipart==0.0.20
+aiofiles==24.1.0
+pillow==11.0.0
+opencv-python-headless==4.10.0.84
+numpy==2.1.3
+PyMuPDF==1.25.1
+python-dotenv==1.0.1
+httpx==0.28.0
+pandas==2.2.3
+passlib[bcrypt]==1.7.4
+python-jose[cryptography]==3.3.0
+faker==33.1.0
+psycopg2-binary==2.9.10
+reportlab==4.2.5
+openpyxl==3.1.5
+# torch CPU-only (install separately — see Dockerfile comment)
+# Demo pipeline
+python-pptx>=1.0.0
+anthropic>=0.40.0
+google-api-python-client>=2.150.0
+google-auth-httplib2>=0.2.0
+google-auth-oauthlib>=1.2.0

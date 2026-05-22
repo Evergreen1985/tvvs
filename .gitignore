@@ -1,0 +1,41 @@
+# Environment variables — NEVER commit
+.env
+.env.*
+!.env.example
+
+# Google credentials — highly sensitive
+google_creds/
+
+# Python
+backend/venv/
+backend/__pycache__/
+backend/**/__pycache__/
+*.pyc
+*.pyo
+
+# Database & uploads
+backend/tvvs.db
+backend/uploads/
+backend/data/
+
+# Backups & logs
+backups/
+*.log
+*.sql
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Leads data
+leads/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Large binaries
+*.pptx

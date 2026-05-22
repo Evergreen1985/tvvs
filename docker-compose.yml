@@ -1,0 +1,167 @@
+version: "3.9"
+
+services:
+  # ── PostgreSQL ────────────────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tvvs}
+      POSTGRES_USER: ${POSTGRES_USER:-tvvs}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tvvspass}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tvvs} -d ${POSTGRES_DB:-tvvs}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  # ── Redis (queue persistence + future caching) ────────────────────────────
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --save 60 1
+    volumes:
+      - redis_data:/data
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 300M
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ── Backend API (FastAPI) ─────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-tvvs}:${POSTGRES_PASSWORD:-tvvspass}@db:5432/${POSTGRES_DB:-tvvs}
+      SECRET_KEY: "${SECRET_KEY:?Set SECRET_KEY in .env - generate with: python -c 'import secrets; print(secrets.token_hex(32))'}"
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      ENABLE_LPR: ${ENABLE_LPR:-false}
+      REDIS_URL: redis://redis:6379/0
+      QUEUE_WORKERS: ${QUEUE_WORKERS:-4}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-noreply@tvvs.io}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DVLA_API_KEY: ${DVLA_API_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost}
+      GOOGLE_CREDENTIALS_FILE: ${GOOGLE_CREDENTIALS_FILE:-}
+      GOOGLE_TOKEN_FILE: ${GOOGLE_TOKEN_FILE:-/app/uploads/google_token.json}
+      GOOGLE_USE_SERVICE_ACCOUNT: ${GOOGLE_USE_SERVICE_ACCOUNT:-false}
+      DEMO_ORGANIZER_EMAIL: ${DEMO_ORGANIZER_EMAIL:-}
+      DEMO_ORGANIZER_NAME: ${DEMO_ORGANIZER_NAME:-TVVS Demo Team}
+      DEMO_DURATION_MINUTES: ${DEMO_DURATION_MINUTES:-60}
+    volumes:
+      - uploads:/app/uploads
+      - ./google_creds:/app/google_creds:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "10"
+
+  # ── Frontend (Nginx + React) ──────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ssl_certs:/etc/nginx/ssl
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost/nginx-health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  # ── Daily DB backup ───────────────────────────────────────────────────────
+  db-backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-tvvspass}
+    volumes:
+      - ./backups:/backups
+    command: >
+      sh -c "while true; do
+        pg_dump -h db -U ${POSTGRES_USER:-tvvs} ${POSTGRES_DB:-tvvs}
+          > /backups/backup_$$(date +%Y%m%d_%H%M%S).sql &&
+          echo \"[backup] DB backup saved\" ;
+        find /backups -name '*.sql' -mtime +7 -delete ;
+        sleep 86400 ;
+      done"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+volumes:
+  pg_data:
+  redis_data:
+  uploads:
+  ssl_certs:
