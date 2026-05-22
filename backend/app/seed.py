@@ -430,19 +430,21 @@ def seed_all(db: Session):
 def _seed_users(db: Session):
     from app.models.db_models import User
     from app.auth import hash_password
-    if db.query(User).count() > 0:
-        return
+    added = 0
     for u in DEFAULT_USERS:
-        db.add(User(
-            id=_gen_uuid(),
-            email=u["email"],
-            full_name=u["full_name"],
-            role=u["role"],
-            client_org=u.get("client_org"),
-            hashed_password=hash_password(u["password"]),
-        ))
-    db.commit()
-    print(f"Seeded {len(DEFAULT_USERS)} users.")
+        if not db.query(User).filter(User.email == u["email"]).first():
+            db.add(User(
+                id=_gen_uuid(),
+                email=u["email"],
+                full_name=u["full_name"],
+                role=u["role"],
+                client_org=u.get("client_org"),
+                hashed_password=hash_password(u["password"]),
+            ))
+            added += 1
+    if added:
+        db.commit()
+        print(f"Seeded {added} missing users.")
 
 
 def _seed_cases(db: Session):

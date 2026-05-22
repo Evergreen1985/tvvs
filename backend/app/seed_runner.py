@@ -10,9 +10,10 @@ def main():
     init_db()
     db = SessionLocal()
     try:
+        from app.seed import seed_all, _seed_users
+        _seed_users(db)  # always ensure all default users exist
         if db.query(ValidationCase).count() == 0:
             print("[seed] Seeding core data...")
-            from app.seed import seed_all
             seed_all(db)
             print("[seed] Core data seeded.")
 
