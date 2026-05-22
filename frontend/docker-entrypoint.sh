@@ -20,6 +20,8 @@ fi
 DNS_RESOLVER=$(grep nameserver /etc/resolv.conf | head -1 | awk '{print $2}')
 DNS_RESOLVER="${DNS_RESOLVER:-8.8.8.8}"
 export DNS_RESOLVER
+echo "[tvvs] DNS resolver: $DNS_RESOLVER"
+echo "[tvvs] Backend URL: $BACKEND_URL"
 
 # Substitute BACKEND_URL and DNS_RESOLVER in nginx locations config
 BACKEND_URL="${BACKEND_URL:-http://backend:8000}"
