@@ -44,6 +44,11 @@ EXPOSE 8000
 # UVICORN_WORKERS overrides the default; set in docker-compose for tuning.
 ENV UVICORN_WORKERS=2
 CMD ["sh", "-c", "\
+  if [ -n \"$GOOGLE_CREDENTIALS_JSON\" ]; then \
+    mkdir -p /app/google_creds && \
+    echo \"$GOOGLE_CREDENTIALS_JSON\" > /app/google_creds/google_credentials.json && \
+    echo '[startup] Google credentials written from env'; \
+  fi && \
   python -c 'from app.database import init_db; init_db()' && \
   python -m app.seed_runner && \
   uvicorn app.main:app \
