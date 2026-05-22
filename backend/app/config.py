@@ -56,6 +56,9 @@ class Settings(BaseSettings):
     # Set to false in production to disable demo seed data
     SEED_DEMO_DATA: bool = True
 
+    # Google OAuth2 — Sign in with Google (founder login)
+    GOOGLE_OAUTH_CLIENT_ID: str = "476964076039-qp8j3vhqfb70fb33jr5ueqac71cmkcr6.apps.googleusercontent.com"
+
     # Google Calendar / Meet integration
     GOOGLE_CREDENTIALS_FILE: str = ""   # path to service account JSON or OAuth2 credentials.json
     GOOGLE_TOKEN_FILE: str = ""         # path to OAuth2 token.json (auto-created after first auth)

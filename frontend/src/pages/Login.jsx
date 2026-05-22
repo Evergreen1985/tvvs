@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
+
+const GOOGLE_CLIENT_ID = '476964076039-qp8j3vhqfb70fb33jr5ueqac71cmkcr6.apps.googleusercontent.com'
 
 const DEMO_USERS = [
   { email: 'admin@tvvs.io',    password: 'admin123',   role: 'Admin',    color: 'red' },
@@ -9,11 +11,49 @@ const DEMO_USERS = [
 ]
 
 export default function Login({ onLogin }) {
-  const { login } = useAuth()
+  const { login, googleLogin } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const googleBtnRef = useRef(null)
+  const onLoginRef = useRef(onLogin)
+  onLoginRef.current = onLogin
+
+  useEffect(() => {
+    const initGoogle = () => {
+      if (!window.google || !googleBtnRef.current) return
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: async (response) => {
+          setError('')
+          setLoading(true)
+          try {
+            const user = await googleLogin(response.credential)
+            onLoginRef.current(user)
+          } catch (err) {
+            setError(err.message)
+          } finally {
+            setLoading(false)
+          }
+        },
+      })
+      window.google.accounts.id.renderButton(googleBtnRef.current, {
+        theme: 'outline',
+        size: 'large',
+        width: googleBtnRef.current.offsetWidth || 380,
+        text: 'signin_with',
+        shape: 'rectangular',
+      })
+    }
+
+    if (window.google) {
+      initGoogle()
+    } else {
+      window.onGoogleLibraryLoad = initGoogle
+    }
+    return () => { window.onGoogleLibraryLoad = null }
+  }, [googleLogin])
 
   const submit = async (e) => {
     e.preventDefault()
@@ -54,6 +94,19 @@ export default function Login({ onLogin }) {
           <h1 className="text-3xl font-bold text-gray-900">Traffic Vehicle</h1>
           <h1 className="text-3xl font-bold text-gray-900">Validation System</h1>
           <p className="text-gray-500 text-sm mt-2">Sign in to your account</p>
+        </div>
+
+        {/* Google Sign-In */}
+        <div className="bg-white border border-gray-200 rounded-2xl p-6">
+          <div className="text-xs text-gray-500 uppercase tracking-wide font-medium mb-3">Founder / Workspace</div>
+          <div ref={googleBtnRef} className="w-full flex justify-center" />
+        </div>
+
+        {/* Divider */}
+        <div className="flex items-center gap-3">
+          <div className="flex-1 h-px bg-gray-200" />
+          <span className="text-xs text-gray-400 shrink-0">or sign in with email</span>
+          <div className="flex-1 h-px bg-gray-200" />
         </div>
 
         {/* Login form */}

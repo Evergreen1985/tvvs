@@ -29,6 +29,23 @@ export function AuthProvider({ children }) {
     return data.user
   }
 
+  const googleLogin = async (credential) => {
+    const res = await fetch('/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential }),
+    })
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}))
+      throw new Error(err.detail || 'Google sign-in failed')
+    }
+    const data = await res.json()
+    localStorage.setItem('tvvs_token', data.access_token)
+    setToken(data.access_token)
+    setUser(data.user)
+    return data.user
+  }
+
   const logout = () => {
     localStorage.removeItem('tvvs_token')
     setToken(null)
@@ -36,7 +53,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, token, login, googleLogin, logout, loading }}>
       {children}
     </AuthContext.Provider>
   )

@@ -142,6 +142,40 @@ def change_password(
     return {"message": "Password changed successfully"}
 
 
+@router.post("/google", response_model=TokenResponse)
+def google_login(payload: dict, db: Session = Depends(get_db)):
+    """Sign in with Google — verifies Google ID token, returns TVVS JWT."""
+    from google.oauth2 import id_token
+    from google.auth.transport import requests as google_requests
+    from app.config import settings
+
+    credential = payload.get("credential")
+    if not credential:
+        raise HTTPException(400, "Missing Google credential")
+
+    try:
+        info = id_token.verify_oauth2_token(
+            credential,
+            google_requests.Request(),
+            settings.GOOGLE_OAUTH_CLIENT_ID,
+        )
+    except Exception:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid Google token")
+
+    email = info.get("email", "").lower()
+    if not info.get("email_verified"):
+        raise HTTPException(401, "Google account email not verified")
+
+    user = db.query(User).filter(User.email == email).first()
+    if not user:
+        raise HTTPException(403, "No TVVS account found for this Google account")
+    if not user.is_active:
+        raise HTTPException(403, "Account disabled")
+
+    token = create_token({"sub": user.id, "role": user.role, "name": user.full_name})
+    return {"access_token": token, "user": user}
+
+
 @router.post("/refresh", response_model=TokenResponse)
 def refresh_token(current_user: User = Depends(get_current_user)):
     """Issue a fresh token for an already-authenticated user."""
