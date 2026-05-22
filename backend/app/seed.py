@@ -413,6 +413,7 @@ SEED_LEADS = [
 
 
 DEFAULT_USERS = [
+    {"email": "gowrisainath@intelliverify.ai", "full_name": "Sainath — Founder", "role": "founder", "password": "ChangeMe@2026!", "client_org": None},
     {"email": "admin@tvvs.io",    "full_name": "Admin User",       "role": "admin",    "password": "admin123",   "client_org": None},
     {"email": "reviewer@tvvs.io", "full_name": "Case Reviewer",    "role": "reviewer", "password": "review123",  "client_org": None},
     {"email": "analyst@tvvs.io",  "full_name": "Data Analyst",     "role": "analyst",  "password": "analyst123", "client_org": None},

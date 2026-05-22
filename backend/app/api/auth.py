@@ -6,12 +6,12 @@ from typing import Optional
 
 from app.database import get_db
 from app.models.db_models import User
-from app.auth import hash_password, verify_password, create_token, get_current_user, require_role
+from app.auth import hash_password, verify_password, create_token, get_current_user, require_role, FOUNDER_EMAIL
 
 router = APIRouter(prefix="/api/auth", tags=["Auth"])
 
 
-VALID_ROLES = {"admin", "reviewer", "analyst", "client"}
+VALID_ROLES = {"admin", "reviewer", "analyst", "client", "founder"}
 
 
 class UserCreate(BaseModel):
@@ -47,6 +47,9 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
     if not user.is_active:
         raise HTTPException(status_code=403, detail="Account disabled")
+    # founder role is locked to one email — reject if someone else has been assigned it
+    if user.role == "founder" and user.email != FOUNDER_EMAIL:
+        raise HTTPException(status_code=403, detail="Account disabled")
     token = create_token({"sub": user.id, "role": user.role, "name": user.full_name})
     return {"access_token": token, "user": user}
 
@@ -67,6 +70,8 @@ def create_user(data: UserCreate, current_user: User = Depends(require_role("adm
         raise HTTPException(400, "Email already registered")
     if data.role not in VALID_ROLES:
         raise HTTPException(400, f"Invalid role. Must be one of: {', '.join(VALID_ROLES)}")
+    if data.role == "founder" and data.email != FOUNDER_EMAIL:
+        raise HTTPException(400, "founder role can only be assigned to the founder email")
     if data.role == "client" and not data.client_org:
         raise HTTPException(400, "client_org is required for client-role users")
     user = User(
