@@ -47,19 +47,31 @@ def init_db():
 def _migrate_columns():
     """Add new columns to existing tables without dropping data."""
     from sqlalchemy import text, inspect
-    new_cols = [
-        ("validation_cases", "reasoning_summary", "TEXT"),
-        ("validation_cases", "location",          "VARCHAR(255)"),
-        ("validation_cases", "is_duplicate",      "BOOLEAN DEFAULT 0"),
-        ("validation_cases", "duplicate_of",      "VARCHAR(36)"),
-    ]
+    migrations = {
+        "validation_cases": [
+            ("reasoning_summary", "TEXT"),
+            ("location",          "VARCHAR(255)"),
+            ("is_duplicate",      "BOOLEAN DEFAULT FALSE"),
+            ("duplicate_of",      "VARCHAR(36)"),
+            ("submitted_by",      "VARCHAR(36)"),
+            ("client_org",        "VARCHAR(255)"),
+        ],
+        "users": [
+            ("product",    "VARCHAR(50)"),
+            ("client_org", "VARCHAR(255)"),
+        ],
+    }
     try:
         with engine.connect() as conn:
             insp = inspect(engine)
-            existing = {c["name"] for c in insp.get_columns("validation_cases")}
-            for table, col, col_type in new_cols:
-                if col not in existing:
-                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {col} {col_type}"))
+            for table, cols in migrations.items():
+                try:
+                    existing = {c["name"] for c in insp.get_columns(table)}
+                except Exception:
+                    continue
+                for col, col_type in cols:
+                    if col not in existing:
+                        conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {col} {col_type}"))
             conn.commit()
     except Exception:
         pass
