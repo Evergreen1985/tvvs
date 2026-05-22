@@ -16,10 +16,15 @@ if [ ! -f "$SSL_DIR/cert.pem" ] || [ ! -f "$SSL_DIR/key.pem" ]; then
     echo "       Mount your cert/key to $SSL_DIR/cert.pem and $SSL_DIR/key.pem"
 fi
 
-# Substitute BACKEND_URL in nginx locations config (defaults to Docker Compose service name)
+# Use container's own DNS resolver so *.railway.internal hostnames resolve
+DNS_RESOLVER=$(grep nameserver /etc/resolv.conf | head -1 | awk '{print $2}')
+DNS_RESOLVER="${DNS_RESOLVER:-8.8.8.8}"
+export DNS_RESOLVER
+
+# Substitute BACKEND_URL and DNS_RESOLVER in nginx locations config
 BACKEND_URL="${BACKEND_URL:-http://backend:8000}"
 export BACKEND_URL
-envsubst '${BACKEND_URL}' < /etc/nginx/tvvs_locations.conf > /tmp/tvvs_locations.conf
+envsubst '${BACKEND_URL} ${DNS_RESOLVER}' < /etc/nginx/tvvs_locations.conf > /tmp/tvvs_locations.conf
 cp /tmp/tvvs_locations.conf /etc/nginx/tvvs_locations.conf
 
 exec nginx -g "daemon off;"
