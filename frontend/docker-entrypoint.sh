@@ -17,8 +17,12 @@ if [ ! -f "$SSL_DIR/cert.pem" ] || [ ! -f "$SSL_DIR/key.pem" ]; then
 fi
 
 # Use container's own DNS resolver so *.railway.internal hostnames resolve
+# Read container DNS — wrap IPv6 addresses in brackets for nginx resolver syntax
 DNS_RESOLVER=$(grep nameserver /etc/resolv.conf | head -1 | awk '{print $2}')
 DNS_RESOLVER="${DNS_RESOLVER:-8.8.8.8}"
+if echo "$DNS_RESOLVER" | grep -q ':'; then
+    DNS_RESOLVER="[$DNS_RESOLVER]"
+fi
 export DNS_RESOLVER
 echo "[tvvs] DNS resolver: $DNS_RESOLVER"
 echo "[tvvs] Backend URL: $BACKEND_URL"
